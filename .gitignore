@@ -1,0 +1,24 @@
+node_modules/
+.upstream/
+build/*.exe
+build/*.ico
+app/ui/icons.svg
+app/ui/icon.png
+app/ui/live.png
+release/
+.test-output/
+*.log
+.env*
+*.key
+
+# Local validation fixtures and user data
+scripts/register.cjs
+tests/paid.cjs
+tests/probe*
+tests/voice.ps1
+credential.bin
+preferences.json
+usage.json
+current.json
+*.pem
+*.tmp

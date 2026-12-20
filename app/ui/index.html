@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Orbit Live</title>
+    <link rel="stylesheet" href="orbit.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icon.png" alt="" /><strong>Orbit <em>Live</em></strong>
+      <div class="spacer"></div>
+      <div id="topStatus" hidden></div>
+      <button
+        id="quickEnd"
+        title="End session"
+        class="danger"
+        data-i="phone-off"
+        hidden
+      >
+        End
+      </button>
+      <button
+        id="compact"
+        title="Compact window · Always on top"
+        data-i="minimize-2"
+      ></button>
+      <button id="min" title="Minimize to tray" data-i="minus"></button>
+      <button
+        id="hide"
+        title="Hide in tray · Keeps the session running"
+        data-i="x"
+      ></button>
+    </header>
+    <main>
+      <nav>
+        <button
+          title="Live session"
+          data-page="studio"
+          data-i="audio-lines"
+          class="selected"
+        ></button>
+        <button
+          title="Assistant profiles"
+          data-page="Assistant"
+          data-i="sliders-horizontal"
+        ></button>
+        <button
+          title="Usage history"
+          data-page="History"
+          data-i="history"
+        ></button>
+        <div class="spacer"></div>
+        <button
+          title="API key and privacy"
+          data-page="Privacy"
+          id="safe"
+          data-i="key-round"
+        ></button>
+        <button title="Settings" data-page="General" data-i="settings"></button>
+        <button title="Quit Orbit Live" id="quit" data-i="power"></button>
+      </nav>
+      <section id="studio">
+        <div class="bar">
+          <div>
+            <h1>Live session</h1>
+            <p id="model">GPT-Live-1.2</p>
+          </div>
+          <div class="spacer"></div>
+          <select id="profile" title="Active profile"></select>
+          <button id="edit" data-i="settings-2" title="Edit profile"></button>
+        </div>
+        <div class="grid">
+          <section class="left">
+            <div class="stage">
+              <div class="status">
+                <span id="state">Offline</span><span class="spacer"></span
+                ><button id="economy" title="Economy preferences" data-i="leaf">
+                  Economy
+                </button>
+              </div>
+              <div id="art">
+                <canvas id="wave"></canvas>
+                <h2 id="headline">Ready when you are</h2>
+                <p id="hint">Choose a profile to get started.</p>
+              </div>
+              <video id="preview" autoplay muted playsinline hidden></video>
+              <div id="indicators"></div>
+            </div>
+            <div class="controls">
+              <button id="mute" data-i="mic" title="Mute microphone">
+                Mic
+              </button>
+              <button id="camera" data-i="video" title="Toggle camera">
+                Camera
+              </button>
+              <button
+                id="screen"
+                data-i="monitor-up"
+                title="Toggle screen sharing"
+              >
+                Share
+              </button>
+              <button id="change" data-i="refresh-cw" hidden>Switch</button>
+              <button
+                id="interrupt"
+                data-i="square"
+                title="Stop playback and ask the assistant to yield"
+              >
+                Interrupt
+              </button>
+              <button
+                id="pause"
+                data-i="pause"
+                title="Pause locally. The session remains billable."
+              >
+                Pause
+              </button>
+            </div>
+            <div id="stats">
+              <div><label>Duration</label><b id="duration">00:00</b></div>
+              <div><label>Session est.</label><b id="cost">$0.0000</b></div>
+              <div><label>Today</label><b id="today">$0.00</b></div>
+              <button
+                id="costs"
+                title="Budget and cost details"
+                data-i="chevron-right"
+              ></button>
+            </div>
+            <button class="primary" id="start" data-i="play" disabled>
+              Start session
+            </button>
+          </section>
+          <aside>
+            <div class="row">
+              <strong>Transcript</strong><span class="spacer"></span
+              ><button
+                id="clear"
+                title="Clear local transcript"
+                data-i="trash-2"
+              ></button>
+            </div>
+            <div id="feed" aria-live="polite"></div>
+            <div class="empty">
+              <i data-i="captions"></i>
+              <h3>No conversation yet</h3>
+              <p>Your words and the assistant’s replies will appear here.</p>
+            </div>
+            <div class="foot">
+              <i data-i="lock"></i>Transcript stays in memory
+            </div>
+          </aside>
+        </div>
+      </section>
+      <section id="settings" hidden>
+        <div class="bar">
+          <button id="back" data-i="arrow-left">Live session</button>
+          <div class="spacer"></div>
+          <button id="save" class="primary">Save changes</button>
+        </div>
+        <div class="sbox">
+          <div id="tabs"></div>
+          <div id="fields"></div>
+        </div>
+      </section>
+    </main>
+    <div id="message" hidden role="status"></div>
+    <dialog id="picker">
+      <h2>Share a source</h2>
+      <p>
+        Only the selected window or display will be sent to OpenAI. System audio
+        is excluded.
+      </p>
+      <div id="options"></div>
+      <button id="cancel">Cancel</button>
+    </dialog>
+    <audio id="audio" autoplay></audio>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
