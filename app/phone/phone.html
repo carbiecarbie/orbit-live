@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="@LANG@">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Orbit Live</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/rtc.js" defer></script>
+    <script src="/zoom.js" defer></script>
+    <script src="/phone.js" defer></script>
+  </head>
+  <body class="phone">
+    <div id="surface">
+      <video id="view" autoplay playsinline muted hidden></video>
+    </div>
+    <div id="message">
+      <div class="brand"><i></i>Orbit Live</div>
+      <h2 id="title"></h2>
+      <strong id="digits" hidden></strong>
+      <p id="info"></p>
+    </div>
+    <div id="hint" hidden></div>
+    <div id="actions" hidden>
+      <button id="wide"></button>
+      <button id="fill"></button>
+      <button id="fit"></button>
+      <button id="full"></button><button class="secondary" id="leave"></button>
+    </div>
+  </body>
+</html>

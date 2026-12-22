@@ -9,10 +9,16 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Orbit Live</title>
     <link rel="stylesheet" href="orbit.css" />
+    <link rel="stylesheet" href="phone.css" />
   </head>
   <body>
     <header>
-      <img src="icon.png" alt="" /><strong>Orbit <em>Live</em></strong>
+      <strong class="name">Orbit</strong>
+      <div id="mini"><b id="miniTime"></b><b id="miniCost"></b></div>
+      <div id="modes" role="group">
+        <button id="phoneMode" disabled>Phone</button>
+        <button id="apiMode" disabled>PC voice</button>
+      </div>
       <div class="spacer"></div>
       <div id="topStatus" hidden></div>
       <button
@@ -24,6 +30,14 @@
       >
         End
       </button>
+      <button
+        title="API key and privacy"
+        data-page="Privacy"
+        id="safe"
+        data-i="key-round"
+        hidden
+      ></button>
+      <button title="Settings" data-page="General" data-i="settings"></button>
       <button
         id="compact"
         title="Compact window · Always on top"
@@ -37,146 +51,172 @@
       ></button>
     </header>
     <main>
-      <nav>
-        <button
-          title="Live session"
-          data-page="studio"
-          data-i="audio-lines"
-          class="selected"
-        ></button>
-        <button
-          title="Assistant profiles"
-          data-page="Assistant"
-          data-i="sliders-horizontal"
-        ></button>
-        <button
-          title="Usage history"
-          data-page="History"
-          data-i="history"
-        ></button>
-        <div class="spacer"></div>
-        <button
-          title="API key and privacy"
-          data-page="Privacy"
-          id="safe"
-          data-i="key-round"
-        ></button>
-        <button title="Settings" data-page="General" data-i="settings"></button>
-        <button title="Quit Orbit Live" id="quit" data-i="power"></button>
-      </nav>
       <section id="studio">
-        <div class="bar">
-          <div>
-            <h1>Live session</h1>
-            <p id="model">GPT-Live-1.2</p>
+        <section id="phonePanel" class="view" hidden>
+          <div class="slab" id="linkCard">
+            <div class="glass" id="linkStage">
+              <h1 id="linkTitle"></h1>
+              <img id="devicesArt" src="demo.svg" alt="" />
+              <img id="linkQr" alt="QR Code" hidden />
+              <strong id="linkPin" hidden></strong>
+              <video id="linkPreview" autoplay muted playsinline hidden></video>
+              <p id="linkInfo"></p>
+            </div>
+            <div class="lamps">
+              <span class="lamp" id="linkBadge" role="status"></span>
+            </div>
+            <div class="pad" id="linkControls">
+              <button class="k" id="linkStop" hidden></button>
+              <button class="k" id="linkMain"></button>
+            </div>
           </div>
-          <div class="spacer"></div>
-          <select id="profile" title="Active profile"></select>
-          <button id="edit" data-i="settings-2" title="Edit profile"></button>
-        </div>
-        <div class="grid">
-          <section class="left">
-            <div class="stage">
-              <div class="status">
-                <span id="state">Offline</span><span class="spacer"></span
-                ><button id="economy" title="Economy preferences" data-i="leaf">
-                  Economy
-                </button>
-              </div>
+          <div id="phoneSteps">
+            <h2 id="guideTitle"></h2>
+            <ol id="steps"></ol>
+            <div id="localInfo">
+              <label for="network" id="networkLabel"></label>
+              <select id="network"></select>
+              <p id="networkHint"></p>
+            </div>
+          </div>
+        </section>
+        <div class="view" id="apiPanel" hidden>
+          <section class="slab">
+            <div class="glass" id="stage">
+              <video id="preview" autoplay muted playsinline hidden></video>
               <div id="art">
-                <canvas id="wave"></canvas>
                 <h2 id="headline">Ready when you are</h2>
                 <p id="hint">Choose a profile to get started.</p>
               </div>
-              <video id="preview" autoplay muted playsinline hidden></video>
-              <div id="indicators"></div>
             </div>
-            <div class="controls">
-              <button id="mute" data-i="mic" title="Mute microphone">
-                Mic
-              </button>
-              <button id="camera" data-i="video" title="Toggle camera">
-                Camera
+            <p id="caption"></p>
+            <div class="lamps">
+              <span class="lamp" id="lampYou"
+                ><span>Listening</span><i class="lv"></i
+              ></span>
+              <span class="lamp" id="lampOrbit"
+                ><span>Speaking</span><i class="lv"></i
+              ></span>
+              <span class="lamp" id="lampSee"
+                ><span>Seeing</span
+                ><button id="change" title="Switch source" hidden>
+                  <b></b
+                  ><svg aria-hidden="true">
+                    <use href="icons.svg#chevron-down"></use>
+                  </svg></button
+                ><em id="seen"></em
+              ></span>
+            </div>
+            <div class="pad" id="pad">
+              <div id="profiles" role="group">
+                <label class="k more" id="more" hidden
+                  ><span>More</span
+                  ><select id="profile" title="Active profile"></select
+                ></label>
+              </div>
+              <button class="k" id="mute" data-i="mic" title="Mute microphone">
+                Microphone
               </button>
               <button
+                class="k"
                 id="screen"
                 data-i="monitor-up"
                 title="Toggle screen sharing"
               >
-                Share
+                Screen
               </button>
-              <button id="change" data-i="refresh-cw" hidden>Switch</button>
               <button
+                class="k"
+                id="camera"
+                data-i="video"
+                title="Toggle camera"
+              >
+                Camera
+              </button>
+              <button
+                class="k"
                 id="interrupt"
-                data-i="square"
+                data-i="volume-x"
                 title="Stop playback and ask the assistant to yield"
               >
                 Interrupt
               </button>
               <button
+                class="k"
                 id="pause"
                 data-i="pause"
                 title="Pause locally. The session remains billable."
               >
                 Pause
               </button>
+              <button class="k go" id="start" data-i="mic" disabled>
+                Start session
+              </button>
+              <div id="about">
+                <p id="aboutText"></p>
+                <span id="model"></span>
+                <button id="edit" title="Edit profile">Edit</button>
+              </div>
             </div>
-            <div id="stats">
-              <div><label>Duration</label><b id="duration">00:00</b></div>
-              <div><label>Session est.</label><b id="cost">$0.0000</b></div>
-              <div><label>Today</label><b id="today">$0.00</b></div>
-              <button
-                id="costs"
-                title="Budget and cost details"
-                data-i="chevron-right"
-              ></button>
-            </div>
-            <button class="primary" id="start" data-i="play" disabled>
-              Start session
-            </button>
           </section>
-          <aside>
-            <div class="row">
-              <strong>Transcript</strong><span class="spacer"></span
-              ><button
-                id="clear"
-                title="Clear local transcript"
-                data-i="trash-2"
-              ></button>
+          <div class="rcol">
+            <div class="read">
+              <b id="duration">00:00</b
+              ><b id="cost" title="Estimated session cost"></b>
+              <div class="gauge" id="gauge" hidden><i></i></div>
+              <small
+                ><span id="rate"></span
+                ><button id="costs" title="Budget and cost details"></button
+              ></small>
+              <small
+                ><span><span>Today</span> <span id="today"></span></span
+                ><button id="economy" title="Economy preferences"></button
+              ></small>
             </div>
-            <div id="feed" aria-live="polite"></div>
-            <div class="empty">
-              <i data-i="captions"></i>
-              <h3>No conversation yet</h3>
-              <p>Your words and the assistant’s replies will appear here.</p>
-            </div>
-            <div class="foot">
-              <i data-i="lock"></i>Transcript stays in memory
-            </div>
-          </aside>
+            <aside>
+              <div class="row">
+                <strong>Conversation</strong><span id="state">Offline</span
+                ><span class="spacer"></span
+                ><button
+                  id="clear"
+                  title="Clear local transcript"
+                  data-i="trash-2"
+                ></button>
+              </div>
+              <div id="feed" aria-live="polite"></div>
+              <p class="empty">
+                Your conversation appears here. It stays in memory only and is
+                gone when you quit Orbit.
+              </p>
+            </aside>
+          </div>
         </div>
       </section>
-      <section id="settings" hidden>
-        <div class="bar">
-          <button id="back" data-i="arrow-left">Live session</button>
-          <div class="spacer"></div>
-          <button id="save" class="primary">Save changes</button>
-        </div>
-        <div class="sbox">
+      <section id="settings" class="view" hidden>
+        <nav class="slab">
           <div id="tabs"></div>
+          <button id="quit" title="Quit Orbit Live" data-i="power">Quit</button>
+        </nav>
+        <div class="sheet">
           <div id="fields"></div>
+          <div class="actions">
+            <button id="back" class="k">Back</button>
+            <button id="save" class="k go">Save changes</button>
+          </div>
         </div>
       </section>
     </main>
     <div id="message" hidden role="status"></div>
-    <dialog id="picker">
-      <h2>Share a source</h2>
+    <dialog id="picker" tabindex="-1">
+      <div class="row">
+        <h2>What do you want to show?</h2>
+        <button id="cancel">Cancel</button>
+      </div>
       <p>
         Only the selected window or display will be sent to OpenAI. System audio
         is excluded.
       </p>
       <div id="options"></div>
-      <button id="cancel">Cancel</button>
     </dialog>
     <audio id="audio" autoplay></audio>
     <script type="module" src="app.js"></script>

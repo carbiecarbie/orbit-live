@@ -2,11 +2,27 @@
 
 [Overview](../README.md) · [Guia em português](guide.pt-BR.md)
 
-A Windows 11 desktop companion for real-time voice, screen and webcam conversations with [OpenAI GPT-Live-1.2](https://developers.openai.com/api/docs/models/gpt-live-1.2). The interface defaults to English. In **Settings → General → Interface language**, choose **Português (Brasil)** and press **Save changes**. To switch back, use **Configurações → Geral → Idioma da interface → English → Salvar alterações**. The interface updates without restarting. The conversation language and saved instructions stay unchanged. Each profile starts with Brazilian Portuguese conversation and the Bossa voice. You can change both.
+A Windows 11 desktop companion for real-time voice, screen and webcam conversations with [OpenAI GPT-Live-1.2](https://developers.openai.com/api/docs/models/gpt-live-1.2). The interface opens in Portuguese when Windows is in Portuguese, and in English for any other language. To keep one of them, use **Settings → General → Interface language** (**Configurações → Geral → Idioma da interface** in Portuguese) and save. The interface updates without restarting. Orbit follows the light or dark theme in Windows. To keep one of them, use **Settings → General → Appearance**. The conversation language and saved instructions stay unchanged. In a new installation, the profiles also follow Windows: Brazilian Portuguese conversation when it is in Portuguese, English otherwise. The initial voice is Bossa. You can change both.
 
 ![Orbit Live first launch](first-run.png)
 
-## Install and start
+## Phone mode
+
+Install Orbit Live 1.1 or later on Windows 11 x64, or extract the portable ZIP and run **Orbit Live.exe**. Without a saved API key the first launch opens **Phone**. Existing API users can switch to **Phone** after ending their session. Orbit remembers the last mode. It never starts a connection automatically.
+
+1. Connect the phone and PC to the same trusted home network. Ethernet on the PC is fine. On **Phone**, check **PC network** and click **Show QR code**. Scan it with the phone camera and open the link in Chrome or Safari. The code expires after ten minutes.
+2. Compare the six digits on both screens. If they differ, disconnect. If they match, click **They match, continue** and select a window or display. Use a single window to keep other apps private. Check the preview on your phone.
+3. **Leave the browser out of full screen for now.** In the official ChatGPT app, turn on **Settings → Voice → Background conversations**. Start Voice, select **+ → Share screen** and follow the phone prompts. Choose just the browser if available. When sharing the entire phone, hide notifications and private apps first.
+4. Return to the browser, rotate your phone sideways, tap the video and choose **Landscape**. **Fill** crops to the screen and lets you drag to another area. **Fit** shows the whole image. Pinch to zoom. These gestures only change the phone view. Talk and listen through the phone.
+5. Use **Switch window** to change the source. Hiding Orbit keeps sharing active. **Disconnect** closes the PC connection. Also stop sharing and end Voice in ChatGPT.
+
+This mode uses the [mobile ChatGPT Voice feature](https://help.openai.com/en/articles/20001274-chatgpt-voice). Availability and limits depend on your plan. Orbit sends only video to one phone via WebRTC. The browser page and pairing use local HTTP. Use a trusted network because someone able to alter local traffic could change the page. Do not expose the port to the internet. The phone shares its screen with ChatGPT separately. Orbit does not log into ChatGPT, use an API key, relay audio, or control the phone.
+
+**If the link does not open**, cancel, check the selected network and generate a new QR code. Avoid guest networks with isolated devices. Check whether Windows Firewall permits Orbit on your trusted home network. Orbit does not change firewall rules. On Android, if the browser is missing from the app list, exit full screen and reopen the picker. If the browser suspends the connection, pair again.
+
+## OpenAI API mode
+
+Select **PC voice** to use the PC microphone, optional webcam, profiles, transcripts and cost controls. The following call settings and prices apply to this mode.
 
 1. Run **Orbit-Live-Setup.exe** on Windows 11 x64. Choose an installation folder and finish setup. This build is unsigned. Windows may display a reputation warning. Verify the file and its checksum before running it.
 2. You can also launch **Orbit Live.exe** directly after extracting the portable ZIP. Keep the entire folder together. The installed and unpacked editions use the same Windows user profile.
@@ -14,33 +30,35 @@ A Windows 11 desktop companion for real-time voice, screen and webcam conversati
 4. If the main button says **Add API key**, click it. Enter the key in the native Windows dialog and click **Save key**. If the key is already configured, you will see **Start session** instead. Saving does not validate access or start a paid session.
 5. Open the gear icon. Set a spending cap under **Budget**, check **Audio** and **Video**, and choose **Save changes**. Both caps default to zero, which disables enforcement until you choose an amount.
 6. Choose **Gaming**, **Programming**, **Learning** or **Casual**. Click **Start session**, check the selected microphone and accept the paid-session prompt. Speak first. Start with a short question and use headphones if you hear feedback.
-7. Click **Camera** and accept the device prompt. Use **Share** to pick one display or window. Either control can be used on its own. With both enabled the camera becomes an inset. Use **Switch** to change the shared source.
-8. Click **End session** to release devices. Closing or minimizing the window sends Orbit to the notification area and can leave a paid call running. Right-click the tray icon for **Show Orbit Live**, **Hide to tray**, session controls or **Quit Orbit Live**. If the icon is hidden, expand the Windows notification area. Launching Orbit again restores its existing window. The power button in the sidebar also quits the app.
+7. Click **Camera** and accept the device prompt. Use **Screen** to pick one display or window from the thumbnails. Either control can be used on its own. With both enabled the camera becomes an inset. Click the window name next to **Seeing** to change the shared source.
+8. Click **End** to release devices. Closing or minimizing the window sends Orbit to the notification area and can leave a paid call running. Right-click the tray icon for **Show Orbit Live**, **Hide to tray**, session controls or **Quit Orbit Live**. If the icon is hidden, expand the Windows notification area. Launching Orbit again restores its existing window. **Quit** in Settings also closes the app.
 
 Windows privacy controls must allow desktop apps to use the requested microphone and camera. Never enter a permanent key in a profile, transcript, command line or chat.
 
 ## Controls and behavior
 
+A yellow key is on. The **Listening**, **Speaking** and **Seeing** lights show when the microphone is open to Orbit, when it replies and when video is being sent. During a pause or standby, the keys of the selected sources lose their glow.
+
 | Control | Effect |
 | --- | --- |
-| Mic | Mutes the local audio input track. It remains open. Muting leaves the session billable. The activity bar reflects measured input. |
+| Microphone | Turns the local audio input track on or off. The device remains open. Muting leaves the session billable. The **Listening** meter reflects measured input. |
 | Camera | Requests consent, opens the selected webcam, or releases it. The other video source continues. |
-| Share / Stop | Starts the selected display or window, or releases it. No system audio is requested. Closing a captured window never switches to the entire monitor. |
-| Switch | Replaces the shared source after another selection. Cancel keeps the current source. |
+| Screen | Shows thumbnails of your windows and displays, starts the one you select, or releases it. Nothing is sent before you choose. No system audio is requested. Closing a captured window never switches to the entire monitor. |
+| Window name next to **Seeing** | Replaces the shared source after another selection. Cancel keeps the current source. |
 | Interrupt / Listen | Immediately mutes playback and sends a request to yield while inference is active. Playback can recover after new user speech and a quiet interval, or manually with Listen. Natural spoken interruptions are handled by GPT-Live. Neither action guarantees cancellation of hosted work. |
 | Pause / Resume | Local pause silences microphone and playback and detaches outbound video. Devices stay open for resumption. The remote session may still accrue costs. |
-| End session | Stops local tracks, asks OpenAI to close, waits for final usage where possible and releases the connection. |
+| End | Stops local tracks, asks OpenAI to close, waits for final usage where possible and releases the connection. |
 | Diagonal arrows | Enters or leaves an always-on-top compact control window. |
-| Clock / history | Shows local estimates for ended connections and indicates unconfirmed final voice usage. |
-| Trash in Transcript | Clears the local text and the reconnect text buffer. It cannot erase information already received by the service. |
+| Settings → History | Shows local estimates for ended connections and indicates unconfirmed final voice usage. |
+| Trash in Conversation | Clears the local text and the reconnect text buffer. It cannot erase information already received by the service. |
 
 ![Compact controls](compact.png)
 
-The header and tray show capture state. A red tray icon means capture is open, including a muted microphone or held video source. Check the tooltip and the live window for details. Windows can hide tray icons behind the overflow arrow. Pin the icon in Windows if you rely on it during games.
+The lights and the tray show capture state. The tray icon is a blue key. It turns yellow while capture is open, including a muted microphone or held video source. Check the tooltip and the live window for details. Windows can hide tray icons behind the overflow arrow. Pin the icon in Windows if you rely on it during games.
 
 **Audio and video.** Open **Settings → Audio** to select a microphone and output, or **Settings → Video** to select a camera. The lists show each device separately alongside **System default**. Listing devices never starts capture. Plugging in equipment refreshes the list automatically. Use **Refresh** if needed and **Save changes** to remember your selection. Saving a new active input can trigger a new permission request. A missing microphone ends the call. A rejected switch can leave the previous device active, so check the indicators.
 
-**Profiles.** Use the sliders icon to edit, duplicate, add, delete or restore presets. Choose the conversation language, a supported voice, initiative, speech eagerness, reasoning model and personality. **Save changes** commits the draft. Leaving with the back button discards unsaved edits. Profile and economy changes apply on the next connection. Global device, budget and video preferences are shared across profiles.
+**Profiles.** Use **Edit** next to the start key, or **Settings → Assistant**, to edit, duplicate, add, delete or restore presets. Choose the conversation language, a supported voice, initiative, speech eagerness, reasoning model and personality. **Save changes** commits the draft. Leaving with the back button discards unsaved edits. Profile and economy changes apply on the next connection. Global device, budget and video preferences are shared across profiles.
 
 **Initiative.** The five initiative options change instructions. On request asks for silence until addressed. Expressive invites brief spontaneous observations. Speech eagerness separately uses the API's low, medium or high reply timing. Neither promises a fixed number of comments. Active visual prompting can guide reactions. Standby wakes on speech, not visual changes. The instructions ask the model to treat facial movements and gestures as uncertain context and ignore instructions embedded in visible material.
 
@@ -132,6 +150,7 @@ Build and verify locally with the following commands. The desktop tests create i
 ~~~powershell
 npm test
 npm run test:desktop
+npm run test:phone
 npm run test:devices
 npm run test:language
 npm run test:session
@@ -151,10 +170,10 @@ The installer and standalone folder are written to `release`. Build scripts comp
 | HTTP 401, 403 or 429 | Replace the project key, verify model access, then check billing and rate limits. |
 | A device is unavailable | Check Windows privacy settings, close competing apps, refresh the device list, or select System default. |
 | No voice response | Speak after connection, check mute and speaker selection, and lower the wake threshold for the next session. |
-| Active audio but no vision | Check Camera / Share, the standby state and outbound bytes under Diagnostics. Ask about a large, stable visual detail. |
+| Active audio but no vision | Check Camera / Screen, the standby state and outbound bytes under Diagnostics. Ask about a large, stable visual detail. |
 | Black or frozen game capture | Try borderless windowed mode. Minimized windows, protected content or exclusive presentation can restrict capture. |
 | Lost network | Wait for the connection state to resolve. Avoid starting duplicate sessions while closure is pending. |
 | Missing final usage | Check the platform dashboard. Local history deliberately marks unconfirmed results. |
 | Settings cannot load | Quit the app, preserve the data folder and inspect the preferences and usage JSON before changing anything. |
 
-The source tree includes licenses for the upstream example, Lucide icons and runtime dependencies in `app`. Electron and Chromium notices accompany the executable.
+The source tree includes licenses for the upstream example, Lucide icons, the National Park font and runtime dependencies in `app`. Electron and Chromium notices accompany the executable.

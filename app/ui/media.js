@@ -218,7 +218,7 @@ export class Vision {
         const m = Math.min(w, h) * 0.025,
           x = cfg.position.endsWith("right") ? w - m - cw : m,
           y = cfg.position.startsWith("Top") ? m : h - m - ch;
-        ctx.strokeStyle = "#91f2d3";
+        ctx.strokeStyle = "#f6f3ea";
         ctx.lineWidth = 3;
         ctx.strokeRect(x, y, cw, ch);
         image(cam, x, y, cw, ch, cfg.mirror);

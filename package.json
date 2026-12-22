@@ -1,6 +1,6 @@
 {
   "name": "orbit-live",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "description": "Voice, screen sharing and webcam conversations with GPT-Live on Windows 11",
   "author": "carbiecarbie",
   "private": true,
@@ -10,6 +10,7 @@
     "start": "npm run prepare:ui && electron .",
     "test": "node --test tests/*.test.cjs",
     "test:desktop": "npm run prepare:ui && node tests/run.mjs",
+    "test:phone": "npm run prepare:ui && node tests/phone.mjs",
     "dist": "npm run prepare:ui && electron-builder --win nsis --x64 --publish never",
     "test:session": "npm run prepare:ui && electron tests/session.cjs --window",
     "test:transport": "electron tests/transport.cjs --long",
@@ -66,15 +67,18 @@
   },
   "dependencies": {
     "openai": "7.80.0",
+    "qrcode-generator": "2.0.4",
     "ws": "8.23.4",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "electron": "45.8.2",
     "electron-builder": "26.18.0",
+    "jsqr": "1.4.0",
     "lucide-static": "1.94.0",
     "playwright-core": "1.66.1",
     "png-to-ico": "3.0.2",
+    "pngjs": "7.0.0",
     "prettier": "3.10.3",
     "sharp": "0.35.6"
   },

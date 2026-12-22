@@ -8,7 +8,8 @@ const require = createRequire(import.meta.url);
 const packaged = process.argv.includes("--packaged");
 const inventory = process.argv.includes("--inventory");
 const exe = packaged
-  ? path.resolve("release/win-unpacked/Orbit Live.exe")
+  ? process.env.ORBIT_TEST_EXE ||
+    path.resolve("release/win-unpacked/Orbit Live.exe")
   : require("electron");
 const user = path.resolve(".test-output", "devices-" + Date.now());
 fs.mkdirSync(user, { recursive: true });
@@ -19,11 +20,14 @@ async function launch() {
     args: [
       ...(packaged ? [] : ["."]),
       "--user-data-dir=" + user,
+      "--lang=en-US",
       ...(inventory ? [] : ["--use-fake-device-for-media-stream"]),
     ],
   });
   const w = await app.firstWindow();
   w.setDefaultTimeout(8000);
+  await w.waitForSelector("#apiMode:enabled");
+  if (await w.isVisible("#phonePanel")) await w.click("#apiMode");
   await w.waitForSelector("#start:enabled");
   await w.evaluate(() => {
     const md = navigator.mediaDevices;

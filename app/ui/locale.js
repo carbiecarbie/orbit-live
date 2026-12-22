@@ -16,7 +16,7 @@ export function initLanguage(state) {
     const s = el.title;
     originals.push(() => (el.title = t(s)));
   }
-  setLanguage(state.prefs.locale);
+  setLanguage(state.language);
 }
 export function setLanguage(value) {
   locale = value;

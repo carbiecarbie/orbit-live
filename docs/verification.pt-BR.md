@@ -2,6 +2,14 @@
 
 [Início](../README.pt-BR.md) · [Relatório técnico em inglês](verification.md)
 
+## Modo Celular · 1.1.0
+
+Em 21/12/2026, o Orbit no Windows se conectou a outro navegador, o Edge com dimensões de celular, em endereço IPv4 privado. O teste leu o QR Code exibido, verificou os dígitos, recusou uma conexão e recuperou uma resposta perdida. A captura só começou após a escolha da fonte. O navegador exibiu duas cores sucessivas de uma janela gerada no Windows e não recebeu faixa de áudio. Também foram verificados rotação, arrasto, modo compacto, desconexão, preferências, separação da API e fechamento da porta local. Não houve consumo de API. A regressão da API usou um serviço simulado.
+
+**Teste manual no Android.** Em 21/12/2026, o usuário confirmou que o modo Celular integrado ao Orbit Live 1.1.0 funcionou no aparelho Android usado no teste. A compatibilidade com iPhone e os avisos do firewall do Windows em outros computadores ainda não foram verificados.
+
+## Testes anteriores da API
+
 Os testes de dezembro de 2026 usaram Windows 11, Ryzen 7 5800X3D e RTX 5080. As imagens foram geradas para os testes e a fala foi sintetizada pelo Windows.
 
 ## Duas chamadas reais à API

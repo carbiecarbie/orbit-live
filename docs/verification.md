@@ -1,5 +1,13 @@
 # Verification record
 
+## Phone mode · 1.1.0
+
+On 2026-12-21, the Windows app paired with a separate Edge browser in a mobile viewport over a private IPv4 address. The test decoded the displayed QR, checked one-time pairing and matching digits, rejected one connection and retried a lost response. No display capture began before source selection. The receiver displayed two successive colors from a generated Windows window and received no audio track. The test also exercised rotation, panning, compact mode, disconnection, persistence, API isolation and closing the local listener. No API usage was recorded. The API regression test used a simulated service.
+
+**Manual test on Android.** On 2026-12-21, the tester confirmed that Phone mode worked on a physical Android phone with Orbit Live 1.1.0. This confirms the integrated Windows app on that setup. iPhone compatibility and Windows Firewall prompts on other PCs remain unverified.
+
+## Earlier API tests
+
 Tested on 2026-12-19 UTC on Windows 11 build 26300, Ryzen 7 5800X3D (16 logical processors), RTX 5080. The project uses Electron 45.8.2, OpenAI JS 7.80.0 and ws 8.23.4. The reference checkout is [OpenAI Agents JS 4691edd](https://github.com/openai/openai-agents-js/tree/4691edd0b5b2df4ac275c9f63c413a774be4a96a/examples/live). No personal microphone, camera or desktop content was used during these tests.
 
 ## Authenticated tests

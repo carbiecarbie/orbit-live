@@ -44,7 +44,9 @@ const shortcuts = {
   show: "",
 };
 const defaults = {
-  locale: "en",
+  locale: "system",
+  mode: "auto",
+  theme: "system",
   profiles: presets,
   selected: 3,
   mic: "",
@@ -78,7 +80,9 @@ const profile = z.object({
 });
 const schema = z
   .object({
-    locale: z.enum(["en", "pt-BR"]).default("en"),
+    locale: z.enum(["system", "en", "pt-BR"]).default("system"),
+    mode: z.enum(["auto", "phone", "api"]).default("auto"),
+    theme: z.enum(["system", "light", "dark"]).default("system"),
     profiles: z.array(profile).min(1).max(50),
     selected: z.number().int().min(0),
     mic: device,

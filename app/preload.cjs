@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require("electron");
 const actions = [
   "load",
+  "phone",
   "save",
   "credential",
   "permission",

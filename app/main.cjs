@@ -4,6 +4,7 @@ const {
   Menu,
   Tray,
   nativeImage,
+  nativeTheme,
   globalShortcut,
   ipcMain,
   safeStorage,
@@ -16,6 +17,22 @@ const { pathToFileURL } = require("node:url");
 const fs = require("node:fs"),
   path = require("node:path");
 const { Live } = require("./lib/live.cjs");
+const { networks, viewer } = require("./lib/phone.cjs");
+const { randomUUID } = require("node:crypto");
+let phone;
+function stopPhone(reason) {
+  if (!phone) return;
+  const old = phone;
+  phone = null;
+  old.viewer.close();
+  clearGrants();
+  flags = {};
+  if (reason) send("phone", { id: old.id, kind: reason });
+  if (tray && !tray.isDestroyed() && !quitting) updateTray();
+}
+function canShare() {
+  return !!phone?.viewer.approved || (!!call && !call.stopping);
+}
 const {
   schema,
   voices,
@@ -54,8 +71,14 @@ let sessionSpent = 0,
   alerts = new Set(),
   tickCount = 0;
 const translations = require("./lib/pt-BR.json");
+// Portuguese on a Portuguese Windows, English on any other.
+const portuguese = () => /^pt\b/i.test(app.getLocale());
+function language() {
+  if (prefs && prefs.locale !== "system") return prefs.locale;
+  return portuguese() ? "pt-BR" : "en";
+}
 function t(s) {
-  return prefs?.locale === "pt-BR" && Object.hasOwn(translations, s)
+  return language() === "pt-BR" && Object.hasOwn(translations, s)
     ? translations[s]
     : s;
 }
@@ -68,12 +91,21 @@ function show() {
   if (win.isMinimized()) win.restore();
   win.focus();
 }
+// Same as --body in ui/orbit.css. Avoids a flash before the page is drawn.
+const backdrop = () =>
+  nativeTheme.shouldUseDarkColors ? "#1b242d" : "#6aa3dd";
 function control(action) {
   if (action === "show") return show();
   if (action === "compact") show();
   if (["camera", "screen", "pause"].includes(action) && !win.isVisible())
     show();
   send("action", action);
+}
+// Windows picks the drawing for the current scale straight from the .ico file.
+function trayIcon(active) {
+  return nativeImage.createFromPath(
+    path.join(ui, active ? "live.ico" : "idle.ico"),
+  );
 }
 function updateTray() {
   const bits = [
@@ -82,20 +114,19 @@ function updateTray() {
     flags.screen ? "Screen" : "",
   ].filter(Boolean);
   const active = bits.length > 0;
-  const icon = nativeImage
-    .createFromPath(path.join(ui, active ? "live.png" : "icon.png"))
-    .resize({ width: 32 });
-  tray.setImage(icon);
-  const title = active
-    ? bits.map(t).join(" • ") +
-      (flags.sending
-        ? " • " + t("Sharing")
-        : flags.camera || flags.screen
-          ? " • " + t("Video held")
-          : "")
-    : call
-      ? t("Session open")
-      : t("No capture");
+  tray.setImage(trayIcon(active));
+  const title = phone
+    ? t(flags.screen ? "Sharing with phone" : "Connecting phone")
+    : active
+      ? bits.map(t).join(" • ") +
+        (flags.sending
+          ? " • " + t("Sharing")
+          : flags.camera || flags.screen
+            ? " • " + t("Video held")
+            : "")
+      : call
+        ? t("Session open")
+        : t("No capture");
   tray.setToolTip("Orbit Live • " + title);
   trayMenu = Menu.buildFromTemplate([
     { label: title, enabled: false },
@@ -106,7 +137,7 @@ function updateTray() {
       label: t(
         ["Toggle microphone", "Pause / resume", "Interrupt", "End session"][i],
       ),
-      enabled: !!call || active,
+      enabled: phone ? a === "end" : !!call || active,
       click: () => control(a),
     })),
     { type: "separator" },
@@ -141,7 +172,7 @@ function warn(message) {
     tray.displayBalloon({
       title: "Orbit Live",
       content:
-        prefs.locale === "pt-BR"
+        language() === "pt-BR"
           ? t(message)
               .replace("Daily budget reached", "Orçamento diário atingiu")
               .replace("Session budget reached", "Orçamento da sessão atingiu")
@@ -206,7 +237,7 @@ async function credentials() {
   return result;
 }
 async function changeKey(action) {
-  if (call || entering) return { error: "End your session first." };
+  if (call || entering || phone) return { error: "End your session first." };
   if (action === "remove") {
     if (
       (
@@ -232,7 +263,7 @@ async function changeKey(action) {
       const value = await new Promise((resolve, reject) =>
         execFile(
           exe,
-          [prefs.locale],
+          [language()],
           { windowsHide: false, maxBuffer: 4096 },
           (err, s) => (err ? reject(Error()) : resolve(s.trim())),
         ),
@@ -266,9 +297,45 @@ function handle(name, fn) {
   });
 }
 function setupIPC() {
+  handle("phone", async (action, id, value) => {
+    if (action === "networks")
+      return networks().map(({ name, address }) => ({ name, address }));
+    if (action === "open") {
+      if (call || phone || entering || canCall || quitting || compact)
+        return false;
+      const nic = networks().find((n) => n.address === id);
+      if (!nic) return false;
+      clearGrants();
+      const session = { id: randomUUID() };
+      session.viewer = viewer(nic, language(), (kind, sdp) => {
+        if (phone !== session) return;
+        if (kind === "offer") send("phone", { id: session.id, kind, sdp });
+        else stopPhone(kind);
+      });
+      phone = session;
+      try {
+        const info = await session.viewer.open();
+        if (phone !== session) return false;
+        updateTray();
+        return { ...info, id: session.id };
+      } catch {
+        if (phone === session) stopPhone();
+        return false;
+      }
+    }
+    if (!phone || phone.id !== id) return false;
+    if (action === "answer") return phone.viewer.answer(value);
+    if (action === "approve") return phone.viewer.approve();
+    if (action === "close") {
+      stopPhone();
+      return true;
+    }
+    return false;
+  });
   handle("load", () => ({
     prefs,
     presets,
+    language: language(),
     translations,
     voices,
     initiatives,
@@ -289,13 +356,15 @@ function setupIPC() {
       };
     write(stateFile(), JSON.stringify(data.data, null, 2));
     prefs = data.data;
+    nativeTheme.themeSource = prefs.theme;
     updateTray();
     bind();
     account(false, true);
-    return { prefs, registerFailures };
+    return { prefs, language: language(), registerFailures };
   });
   handle("credential", changeKey);
   handle("permission", async (kind, label, again) => {
+    if (phone) return false;
     const grant = allowed;
     if (!["microphone", "camera", "prepare", "resume"].includes(kind))
       return false;
@@ -327,7 +396,7 @@ function setupIPC() {
       type: "question",
       message: t(msg),
       detail:
-        prefs.locale === "pt-BR"
+        language() === "pt-BR"
           ? begin
             ? "Microfone: " +
               t(device) +
@@ -355,23 +424,34 @@ function setupIPC() {
     return true;
   });
   handle("sources", async () => {
-    if (!call || call.stopping) return [];
-    picker = await desktopCapturer.getSources({
+    if (!canShare()) return [];
+    const owner = phone || call;
+    const sources = await desktopCapturer.getSources({
       types: ["screen", "window"],
-      thumbnailSize: { width: 0, height: 0 },
+      // Small previews for the list. They stay in this window.
+      thumbnailSize: { width: 320, height: 200 },
       fetchWindowIcons: false,
     });
     const self = win.getMediaSourceId().split(":")[1];
-    picker = picker.filter((s) => !s.id.startsWith("window:" + self + ":"));
-    return picker.map((s) => ({ name: s.name, id: s.id }));
+    if (owner !== (phone || call) || !canShare()) return [];
+    picker = sources.filter((s) => !s.id.startsWith("window:" + self + ":"));
+    return picker.map((s) => ({
+      name: s.name,
+      id: s.id,
+      image:
+        s.thumbnail && !s.thumbnail.isEmpty()
+          ? "data:image/jpeg;base64," +
+            s.thumbnail.toJPEG(80).toString("base64")
+          : "",
+    }));
   });
   handle("choose", (id) => {
     chosen = picker.find((s) => s.id === id);
     picker = [];
-    return !!chosen && !!call && !call.stopping;
+    return !!chosen && canShare();
   });
   handle("start", async (sdp, history, again) => {
-    if (call || !canCall || !allowedToStart(again))
+    if (phone || call || !canCall || !allowedToStart(again))
       return {
         error: "Session blocked. Check permission and remaining budget.",
       };
@@ -436,6 +516,8 @@ function setupIPC() {
     return { confirmed: true };
   });
   handle("flags", (v) => {
+    if (phone && !phone.viewer.approved) return;
+    if (!phone && !call && v.sending) return;
     const old = flags;
     flags = Object.fromEntries(
       ["mic", "micOpen", "screen", "camera", "sending"].map((k) => [
@@ -498,8 +580,7 @@ function permissions() {
       request.frame !== win.webContents.mainFrame ||
       request.audioRequested ||
       !src ||
-      !call ||
-      call.stopping
+      !canShare()
     )
       return cb(null);
     cb({ video: src });
@@ -507,6 +588,9 @@ function permissions() {
 }
 function init() {
   app.setAppUserModelId("local.orbit.live.desktop");
+  // Only new and restored profiles use this. Saved ones keep their language.
+  for (const p of presets)
+    p.language = portuguese() ? "Brazilian Portuguese" : "English";
   try {
     prefs = schema.parse(read(stateFile(), defaults));
     ledger = read(ledgerFile(), []);
@@ -528,6 +612,7 @@ function init() {
     app.quit();
     return;
   }
+  nativeTheme.themeSource = prefs.theme;
   const bounds = screen.getPrimaryDisplay().workArea;
   win = new BrowserWindow({
     width: Math.min(1000, bounds.width),
@@ -536,8 +621,8 @@ function init() {
     minHeight: 560,
     frame: false,
     show: false,
-    backgroundColor: "#101319",
-    icon: path.join(ui, "icon.png"),
+    backgroundColor: backdrop(),
+    icon: path.join(ui, "icon.ico"),
     title: "Orbit Live",
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
@@ -550,9 +635,13 @@ function init() {
       partition: "persist:orbit-media",
     },
   });
+  nativeTheme.on("updated", () => {
+    if (!win.isDestroyed()) win.setBackgroundColor(backdrop());
+  });
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("will-navigate", (e) => e.preventDefault());
   win.webContents.on("render-process-gone", () => {
+    stopPhone();
     clearGrants();
     flags = {};
     call?.stop();
@@ -572,7 +661,7 @@ function init() {
   win.on("hide", () => send("visibility", false));
   win.on("show", () => send("visibility", true));
   win.once("ready-to-show", () => win.show());
-  tray = new Tray(path.join(ui, "icon.png"));
+  tray = new Tray(trayIcon(false));
   tray.on("click", show);
   if (process.platform === "win32") {
     // Keep the popup anchored to the click even when Explorer collapses overflow.
@@ -596,6 +685,7 @@ function init() {
   app.on("before-quit", (e) => {
     if (quitting) return;
     quitting = true;
+    stopPhone();
 
     globalShortcut.unregisterAll();
     if (call) {

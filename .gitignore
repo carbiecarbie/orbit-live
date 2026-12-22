@@ -3,8 +3,9 @@ node_modules/
 build/*.exe
 build/*.ico
 app/ui/icons.svg
-app/ui/icon.png
-app/ui/live.png
+app/ui/icon.ico
+app/ui/idle.ico
+app/ui/live.ico
 release/
 .test-output/
 *.log

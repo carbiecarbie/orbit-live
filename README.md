@@ -4,30 +4,42 @@
 
 # Orbit Live
 
-**Talk to GPT-Live while you play, code, or study on Windows 11.**
+**Show ChatGPT a Windows app from your phone, or talk directly on your PC with the OpenAI API.**
 
 **English** · [Português (Brasil)](README.pt-BR.md)
 
 [**Download for Windows**](https://github.com/carbiecarbie/orbit-live/releases/latest/download/Orbit-Live-Setup.exe) &nbsp; · &nbsp; [Portable ZIP](https://github.com/carbiecarbie/orbit-live/releases/latest/download/Orbit-Live-Portable-x64.zip) &nbsp; · &nbsp; [Release notes](https://github.com/carbiecarbie/orbit-live/releases/latest)
 
-<img src="docs/images/conversation.png" width="860" alt="A voice conversation about playing by ear, with live captions and estimated cost">
+<img src="docs/images/conversation.png" width="860" alt="A voice conversation about a code error, with the shared window, live captions and estimated cost">
 
-<sub>Sample conversation using the Learning profile.</sub>
+<sub>PC voice with the Programming profile. Orbit follows the light or dark theme in Windows.</sub>
 
 </div>
 
-Share just the window you’re stuck on and ask a question out loud. If the answer starts going in the wrong direction, interrupt and steer the conversation. You can add your webcam, switch windows, or go back to voice only without hanging up.
+Orbit Live is an independent Windows app based on [OpenAI’s GPT-Live example](https://github.com/openai/openai-agents-js/tree/main/examples/live). Choose **Phone** for ChatGPT on your phone or **PC voice** for a desktop session with the OpenAI API. Orbit remembers your choice. Both options are in the same download.
 
-Orbit Live is an independent Windows app built on OpenAI’s [GPT-Live example](https://github.com/openai/openai-agents-js/tree/main/examples/live). You bring your own OpenAI API key. **API usage is billed separately from ChatGPT subscriptions.**
+## Phone · no API key
 
-## Your first call
+![Connect a phone in Orbit Live](docs/first-run.png)
+
+1. Run Orbit on Windows 11 x64. Use your home Wi-Fi on the phone. Your PC can use Ethernet on the same router.
+2. In **Phone**, click **Show QR code**. Scan with your phone camera and open the link in Chrome or Safari.
+3. Compare the six digits. Only if they match, click **They match, continue** and select a window or display.
+4. In the ChatGPT mobile app, enable **Settings → Voice → Background conversations**, start Voice and choose **+ → Share screen**. On Android, select the browser **before** going full screen.
+5. Return to the browser, turn the phone sideways and tap the video, then **Landscape**. Talk and listen on your phone. To finish, stop sharing in ChatGPT and select **Disconnect** in Orbit.
+
+Use a trusted network. Orbit sends video only. Your [ChatGPT plan must support mobile screen sharing](https://help.openai.com/en/articles/20001274-chatgpt-voice) and its usage limits apply. The phone connects through its browser, with no extra viewer app. [Connection help and privacy](docs/guide.md#phone-mode)
+
+## OpenAI API · voice on your PC
+
+**API usage is billed separately from ChatGPT subscriptions.** Select **PC voice** for profiles, camera, microphone, captions and cost controls on your PC.
 
 1. Run the installer, or extract the entire portable ZIP and open **Orbit Live.exe**. Both builds are unsigned and require Windows 11 x64.
 2. Choose **Add API key** and enter a [project key](https://platform.openai.com/api-keys) with billing and GPT-Live access in the Windows dialog.
 3. Open **Settings → Budget**. For a short trial, set the session cap to $1 and leave automatic stopping on. A zero cap means unlimited.
-4. Pick a profile and click **Start session**. Confirm the microphone and start talking. **Camera** and **Share** are off until you choose them.
+4. Pick a profile and click **Start session**. Confirm the microphone and start talking. **Camera** and **Screen** are off until you choose them.
 
-The interface starts in English. The default voice is Bossa and the conversation starts in Brazilian Portuguese. Change **Assistant → Conversation language** to English or simply ask Orbit to switch. The interface language has its own setting under **General**.
+The interface starts in Portuguese when Windows is in Portuguese, and in English otherwise. The default voice is Bossa and new installations follow the same rule for the conversation. Change it in **Assistant → Conversation language** or simply ask Orbit to switch. The interface language has its own setting under **General**.
 
 ## When you want the whole screen for something else
 
@@ -35,7 +47,7 @@ The interface starts in English. The default voice is Bossa and the conversation
 
 Use the diagonal arrows to keep a small set of controls above a game or editor. You can also assign global shortcuts and tuck the window into the tray.
 
-**Closing the window keeps the call running.** Use **End session** to stop capture, or right-click the tray icon and choose **Quit Orbit Live**.
+**Closing the window keeps the call running.** Use **End** to stop capture, or right-click the tray icon and choose **Quit Orbit Live**.
 
 <br clear="both">
 
@@ -50,7 +62,7 @@ Use the diagonal arrows to keep a small set of controls above a game or editor. 
 
 **What stays on your PC.** Windows protects your saved key. Orbit keeps preferences and cost history, but saves no recordings or conversation text. Selected media and instructions go to OpenAI under its [data controls](https://developers.openai.com/api/docs/guides/your-data).
 
-## What a call costs
+## API call costs
 
 | Mode | Per minute | 10 minutes |
 | --- | ---: | ---: |
@@ -64,4 +76,4 @@ In Economy mode, silence can put the call on standby. Speak to wake it. **Mute a
 
 [User guide and troubleshooting](docs/guide.md) · [Build from source](docs/guide.md#development) · [Test results](docs/verification.md) · [Report a bug](https://github.com/carbiecarbie/orbit-live/issues)
 
-[MIT license](LICENSE) · [OpenAI example license](app/OPENAI-LICENSE.txt) · [Lucide icons](app/LUCIDE-LICENSE.txt)
+[MIT license](LICENSE) · [OpenAI example license](app/OPENAI-LICENSE.txt) · [Lucide icons](app/LUCIDE-LICENSE.txt) · [National Park font](app/NATIONAL-PARK-LICENSE.txt)

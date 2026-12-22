@@ -9,11 +9,13 @@ const out = path.resolve(".test-output");
 const user = path.join(out, "desktop-" + Date.now());
 fs.mkdirSync(user, { recursive: true });
 const exe = packaged
-  ? path.resolve("release/win-unpacked/Orbit Live.exe")
+  ? process.env.ORBIT_TEST_EXE ||
+    path.resolve("release/win-unpacked/Orbit Live.exe")
   : require("electron");
 const args = [
   ...(packaged ? [] : ["."]),
   "--user-data-dir=" + user,
+  "--lang=en-US",
   "--use-fake-device-for-media-stream",
 ];
 const launch = () =>
@@ -44,6 +46,9 @@ try {
   const w = await load();
   const shot = (name) => w.screenshot({ path: path.join(out, name + ".png") });
   await shot("home");
+  assert.equal(await w.locator("#phonePanel").isVisible(), true);
+  await w.click("#apiMode");
+  await shot("api");
   assert.equal(await w.locator("#start").innerText(), "Add API key");
   assert.equal(await w.evaluate(() => typeof window.require), "undefined");
   assert.equal(await w.evaluate(() => typeof window.process), "undefined");

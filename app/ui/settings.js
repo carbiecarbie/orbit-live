@@ -86,7 +86,9 @@ export function settings(state, apply) {
           ? el.checked
           : typeof target[k] === "number"
             ? Number(el.value)
-            : el.value;
+            : k === "warnings"
+              ? el.value.replace(/\s/g, "") // shown as "70, 90"
+              : el.value;
     }
   }
   function open(name) {
@@ -99,8 +101,6 @@ export function settings(state, apply) {
     page = name;
     $("settings").hidden = false;
     $("studio").hidden = true;
-    for (const el of document.querySelectorAll("[data-page]"))
-      el.classList.toggle("selected", el.dataset.page === page);
     $("tabs").innerHTML = pages
       .map(
         (x) =>
@@ -124,8 +124,6 @@ export function settings(state, apply) {
     pass++;
     $("settings").hidden = true;
     $("studio").hidden = false;
-    for (const el of document.querySelectorAll("[data-page]"))
-      el.classList.toggle("selected", el.dataset.page === "studio");
     state.redraw();
   }
   function list(kind, id) {
@@ -163,11 +161,16 @@ export function settings(state, apply) {
     if (page === "General") {
       html +=
         select("locale", "Interface language", {
+          system: "Same as Windows",
           en: "English",
           "pt-BR": "Português (Brasil)",
         }) +
-        info("Orbit Live " + esc(state.version) + " · GPT-Live-1.2 · Windows") +
-        "<p>Start with your OpenAI project key, then select a profile. Each session begins with voice only. Camera and screen sharing require separate choices.</p>" +
+        select("theme", "Appearance", {
+          system: "Same as Windows",
+          light: "Light",
+          dark: "Dark",
+        }) +
+        "<p>Phone shares your screen on the local network without an API key. Profiles, voice settings and budgets apply to PC voice, which uses the OpenAI API.</p>" +
         row(
           btn("keyPage", "API key", "key-round"),
           btn("editProfile", "Profiles", "sliders-horizontal"),
@@ -183,7 +186,12 @@ export function settings(state, apply) {
           ),
         ) +
         "<p>In Economy, only speech wakes the model. Video sending pauses on standby and resumes on speech. Capture stays open. A higher threshold needs stronger evidence of speech. Changes apply to the next session.</p>" +
-        "<p>The title bar’s minimize and close buttons keep the app in the tray. Use Quit to release all devices and exit.</p>";
+        "<p>The title bar’s minimize and close buttons keep the app in the tray. Use Quit to release all devices and exit.</p>" +
+        "<p>" +
+        ["Orbit Live " + esc(state.version), "GPT-Live-1.2", "Windows"].join(
+          " · ",
+        ) +
+        "</p>";
     }
     if (page === "Audio" || page === "Video") {
       html +=
@@ -254,18 +262,24 @@ export function settings(state, apply) {
     }
     if (page === "Budget") {
       html +=
-        '<div id="bill"></div>' +
+        '<div class="plan" id="plan"></div><div id="caps"></div>' +
         pair(
           field(
             "sessionLimit",
-            "Session cap · USD",
+            "Session cap in USD · 0 = no limit",
             "number",
             'min="0" step="0.01"',
           ),
-          field("dayLimit", "Daily cap · USD", "number", 'min="0" step="0.01"'),
+          field(
+            "dayLimit",
+            "Daily cap in USD · 0 = no limit",
+            "number",
+            'min="0" step="0.01"',
+          ),
         ) +
-        field("warnings", "Warning percentages · comma separated") +
+        field("warnings", "Warn me at these percentages") +
         check("autoStop", "End the session at the estimated limit") +
+        '<div id="bill"></div>' +
         "<p>Zero disables a cap. Day resets at local midnight. Late usage, connection failures and work already running can exceed your cap.</p>" +
         info(
           "Per minute · $0.05 voice · +$0.02 active video · $0.02 standby. Initial 15 seconds count toward usage. Delegated reasoning costs extra.",
@@ -308,7 +322,7 @@ export function settings(state, apply) {
           state.hasKey ? btn("removeKey", "Remove key", "trash-2") : "",
         ) +
         "<p>Enter your OpenAI project key in the separate Windows dialog. Orbit keeps the key out of the web interface. Saving a key does not start billing.</p><br>" +
-        "<h3>What leaves this computer</h3><p>OpenAI receives selected media, the active assistant instructions and session settings. A delegated task may include transcript and sampled frames. Previously sent frames can remain in context. The provider’s data policies apply.</p><br>" +
+        "<h3>What leaves this computer</h3><p>Phone sends only the selected video to a browser on your network. Pairing uses local HTTP. Use a trusted network. You control sharing with ChatGPT on your phone.</p><p>OpenAI API</p><p>OpenAI receives selected media, the active assistant instructions and session settings. A delegated task may include transcript and sampled frames. Previously sent frames can remain in context. The provider’s data policies apply.</p><br>" +
         "<h3>What stays here</h3><p>Preferences, protected credentials and usage estimates. Orbit saves no media or conversation text. Recent text can be sent on a confirmed reconnect. End releases devices. Mute and local pause keep them open. Closing the window hides it in the tray.</p>";
     }
     if (page === "Diagnostics")
@@ -368,7 +382,9 @@ export function settings(state, apply) {
     for (const el of fields.querySelectorAll('[id^="f-"]')) {
       const key = el.id.slice(2);
       if (el.type === "checkbox") el.checked = data[key];
-      else el.value = data[key];
+      else
+        el.value =
+          key === "warnings" ? data[key].replace(/\s*,\s*/g, ", ") : data[key];
       if (page === "Shortcuts")
         el.onkeydown = (e) => {
           if (e.key === "Tab") return;
@@ -443,6 +459,10 @@ export function settings(state, apply) {
         }
       };
     }
+    if (page === "Budget") {
+      for (const id of ["f-sessionLimit", "f-warnings"]) $(id).oninput = plan;
+      plan();
+    }
     if (page === "General") {
       $("keyPage").onclick = () => open("Privacy");
       $("editProfile").onclick = () => open("Assistant");
@@ -460,6 +480,50 @@ export function settings(state, apply) {
       if ($("removeKey")) $("removeKey").onclick = () => change("remove");
     }
     live();
+  }
+  // What the session cap buys, and where the warnings fall.
+  function plan() {
+    const cap = Math.max(0, Number($("f-sessionLimit").value) || 0),
+      { audio, video } = state.rates,
+      minutes = (rate) => Math.floor(cap / rate + 1e-6),
+      spent = state.usage?.spent || 0;
+    $("plan").textContent = !cap
+      ? isPt()
+        ? "Sem limite de gasto por sessão"
+        : "No spending limit per session"
+      : isPt()
+        ? `${money(cap, 2)} paga ${minutes(audio)} minutos de voz, ou ${minutes(audio + video)} com imagem`
+        : `${money(cap, 2)} buys ${minutes(audio)} minutes of voice, or ${minutes(audio + video)} with video`;
+    const warnings = $("f-warnings")
+      .value.split(",")
+      .map(Number)
+      .filter((n) => n > 0 && n < 100)
+      .sort((a, b) => a - b);
+    $("caps").innerHTML = !cap
+      ? ""
+      : '<div class="caps"><i style="width:' +
+        Math.min(100, (spent / cap) * 100) +
+        '%"></i>' +
+        warnings.map((n) => '<u style="left:' + n + '%"></u>').join("") +
+        '</div><div class="marks"><span>' +
+        money(spent, 2) +
+        (isPt() ? " usados" : " used") +
+        "</span>" +
+        // labels closer than this would overlap
+        warnings
+          .filter((n, i) => n > 30 && !(warnings[i + 1] - n < 18))
+          .map(
+            (n) =>
+              '<span style="left:' +
+              Math.min(n, 91) +
+              '%"><em>' +
+              (isPt() ? "aviso " : "warning ") +
+              "</em>" +
+              money((cap * n) / 100, 2) +
+              "</span>",
+          )
+          .join("") +
+        "</div>";
   }
   function breakdown(u) {
     return (
@@ -553,6 +617,12 @@ export function settings(state, apply) {
   };
   document
     .querySelectorAll("[data-page]")
-    .forEach((b) => (b.onclick = () => open(b.dataset.page)));
+    .forEach(
+      (b) =>
+        (b.onclick = () =>
+          page && b.dataset.page === "General"
+            ? close()
+            : open(b.dataset.page)),
+    );
   return { open, close, live };
 }

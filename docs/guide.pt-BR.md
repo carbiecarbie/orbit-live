@@ -4,37 +4,58 @@
 
 ## Instalação
 
-Use o Windows 11 x64, uma conexão com a internet, microfone e saída de áudio. A câmera é opcional. A janela de credenciais usa o .NET Framework 4.x do Windows. Não é preciso instalar Node.js para usar o aplicativo.
+Use o Windows 11 x64. O instalador e o ZIP portátil incluem o recurso de celular a partir da versão 1.1. Não é preciso instalar Node.js nem outro aplicativo de transmissão.
 
 1. Na [página de versões](https://github.com/carbiecarbie/orbit-live/releases/latest), baixe o instalador ou o ZIP portátil. As versões não têm assinatura digital. Confira o hash SHA-256 publicado antes de executar.
 2. Instale normalmente ou extraia o ZIP inteiro e execute **Orbit Live.exe**. As duas opções compartilham as preferências da conta do Windows. A versão portátil também grava dados no perfil do usuário.
-3. Abra **Settings → General → Interface language** e salve **Português (Brasil)**. O idioma das conversas é independente.
-4. Em **Privacidade**, cadastre sua [chave de projeto](https://platform.openai.com/api-keys) com acesso ao GPT-Live e cobrança ativa. Use apenas a janela nativa do Windows. Salvar a chave não testa o acesso nem inicia cobranças.
-5. Confira as fontes em **Áudio** e **Vídeo**, defina seu orçamento e clique em **Salvar alterações**. Selecione um perfil, use **Iniciar sessão**, confirme o microfone e fale.
+3. O Orbit abre em português se o Windows estiver em português, e em inglês nos demais idiomas. Para fixar um deles, use **Configurações → Geral → Idioma da interface**. Sem chave salva, o Orbit abre na aba **Celular** no primeiro uso. Se você já usava uma chave, encerre a sessão e selecione **Celular**. O programa lembra a última aba escolhida.
+
+O Orbit segue o tema claro ou escuro do Windows. Para fixar um deles, use **Configurações → Geral → Aparência**.
+
+## Modo Celular
+
+![Como conectar](images/phone-pt.png)
+
+1. Conecte o celular ao Wi-Fi de casa. O PC pode estar no cabo, no mesmo roteador. Em **Celular**, confira a **Rede do PC** e clique em **Mostrar QR Code**. Escaneie com a câmera do celular e abra o link no Chrome ou Safari. O código vale por dez minutos.
+2. Compare os seis dígitos nos dois aparelhos. Se forem diferentes, desconecte. Se coincidirem, clique em **É igual, continuar**. Escolha uma janela para preservar a privacidade dos outros aplicativos ou um monitor inteiro. Confira a imagem no celular.
+3. **Deixe o navegador fora da tela cheia.** No aplicativo oficial do ChatGPT, ative **Configurações → Voz → Conversas em segundo plano**. Inicie uma conversa por voz e toque em **+ → Compartilhar tela**. Se possível, selecione só o navegador. Se for compartilhar o celular inteiro, oculte notificações e aplicativos privados.
+4. Volte ao navegador, vire o celular de lado, toque no vídeo e em **Deitar**. Para ler em pé, escolha **Preencher** e arraste para os lados. **Inteira** mostra tudo. Afaste os dedos para ampliar. Fale e ouça pelo celular.
+5. No Orbit, **Trocar janela** muda a imagem. Ocultar o Orbit mantém a transmissão ativa. Clique em **Desconectar** para encerrar o envio do PC. Pare também o compartilhamento e a voz no ChatGPT.
+
+Seu plano precisa oferecer [compartilhamento de tela pelo ChatGPT](https://help.openai.com/en/articles/20001274-chatgpt-voice). Valem os limites da sua conta. O Orbit envia apenas vídeo a um celular por WebRTC. A página e o pareamento usam HTTP local. Use uma rede de confiança, pois alguém capaz de alterar o tráfego local poderia modificar a página. Não exponha a porta à internet. O celular compartilha sua tela com o ChatGPT separadamente. O Orbit não acessa sua conta, não usa a API nesse modo e não oferece controle remoto.
+
+**Se o link não abrir**, cancele, confira a rede selecionada e gere outro QR Code. Evite redes de convidados. Confira se o firewall do Windows permite o Orbit na rede de confiança. O aplicativo não modifica o firewall. Se o navegador sumir do seletor no Android, saia da tela cheia e abra a lista outra vez. Se o celular suspender a conexão, gere outro código.
+
+## Modo API da OpenAI
+
+1. Selecione **Voz no PC** para usar o microfone e o áudio do PC, os perfis e a webcam opcional. Em **Privacidade**, cadastre sua [chave de projeto](https://platform.openai.com/api-keys) com acesso ao GPT-Live e cobrança ativa. Use a janela nativa do Windows, que requer .NET Framework 4.x. Salvar a chave não inicia cobranças.
+2. Confira **Áudio** e **Vídeo**, defina o orçamento e clique em **Salvar alterações**. Selecione o perfil, use **Começar a falar**, confirme o microfone e fale. Os controles e preços a seguir se aplicam à API.
 
 ## Durante a chamada
 
+Uma tecla amarela está ligada. As luzes **Ouvindo**, **Falando** e **Vendo** acendem quando o microfone está aberto para o Orbit, quando ele responde e quando uma imagem está sendo enviada. Na pausa e na espera, as teclas das fontes escolhidas perdem o brilho.
+
 | Controle | O que acontece |
 | --- | --- |
-| Mic | Silencia sua voz. O microfone permanece aberto e o custo pode continuar. |
+| Microfone | Liga ou silencia sua voz. O microfone permanece aberto e o custo pode continuar. |
 | Câmera | Liga ou libera a webcam. A tela continua compartilhada se já estiver ativa. |
-| Tela | Abre a seleção de monitor ou janela. O áudio do sistema fica de fora. Fechar a janela escolhida nunca expõe o monitor inteiro. |
-| Trocar | Permite escolher outra fonte sem encerrar a conversa. Cancelar mantém a anterior. |
+| Tela | Mostra miniaturas das janelas e dos monitores para você escolher. Nada é enviado antes da escolha. Com a tela ligada, encerra o compartilhamento. O áudio do sistema fica de fora. Fechar a janela escolhida nunca expõe o monitor inteiro. |
+| Nome da janela, ao lado de **Vendo** | Permite escolher outra fonte sem encerrar a conversa. Cancelar mantém a anterior. |
 | Interromper | Silencia a reprodução e pede ao modelo que aguarde. Fale novamente ou use Ouvir para retomar. Uma tarefa delegada pode continuar. |
 | Pausar | Silencia a entrada e a saída locais e suspende o envio de vídeo. Os dispositivos continuam abertos e a sessão pode gerar custos. |
-| Encerrar sessão | Libera os dispositivos, pede o encerramento à OpenAI e aguarda o consumo final. |
+| Encerrar | Libera os dispositivos, pede o encerramento à OpenAI e aguarda o consumo final. |
 | Setas diagonais | Alternam a janela compacta sempre visível. |
 | Lixeira | Limpa a transcrição local e o texto disponível para reconexão. O que já chegou à OpenAI permanece sujeito às políticas do serviço. |
 
 Falar enquanto o assistente responde é uma forma natural de interrompê-lo. Se ouvir eco, experimente fones de ouvido.
 
-Ao minimizar ou fechar a janela, a sessão pode continuar na bandeja. O ícone vermelho indica dispositivos abertos, mesmo com o microfone silenciado ou o vídeo suspenso. Passe o mouse sobre ele para ver o estado. Clique com o botão direito para abrir, ocultar ou sair. O botão de energia da barra lateral também encerra o programa.
+Ao minimizar ou fechar a janela, a sessão pode continuar na bandeja. O ícone da bandeja é uma tecla azul. Ela fica amarela quando há dispositivos abertos, mesmo com o microfone silenciado ou o vídeo suspenso. Passe o mouse sobre ele para ver o estado. Clique com o botão direito para abrir, ocultar ou sair. O botão **Sair**, em Configurações, também encerra o programa.
 
 ## Perfis e iniciativa
 
 Escolha Jogos, Programação, Aprendizado ou Casual. É possível criar, duplicar, editar, excluir e restaurar perfis. Use **Salvar alterações** para confirmar. Voltar descarta edições pendentes. O idioma da interface muda imediatamente. Voz, instruções do perfil, raciocínio e economia entram em vigor na próxima chamada.
 
-A iniciativa vai de **Sob demanda** a **Expressivo**. Ela orienta a frequência de comentários sem garantir um intervalo fixo. A prontidão ajusta a rapidez com que o modelo responde durante pausas. As instruções orientam o assistente a tratar gestos e expressões como pistas ambíguas.
+A iniciativa vai de **Sob demanda** a **Expressiva**. Ela orienta a frequência de comentários sem garantir um intervalo fixo. A prontidão ajusta a rapidez com que o modelo responde durante pausas. As instruções orientam o assistente a tratar gestos e expressões como pistas ambíguas.
 
 No modo econômico, a espera automática começa após 20 segundos sem transcrição por padrão. Escolha de 5 a 60 segundos. Um limiar de ativação maior exige fala mais clara. A captura permanece aberta, mas o envio de vídeo é suspenso durante a espera. Só a voz desperta a sessão. Se quiser comentários durante períodos longos de silêncio, desative a economia antes de iniciar.
 
@@ -105,6 +126,7 @@ Encerre a instância de desenvolvimento antes de empacotar. Os testes locais usa
 ~~~powershell
 npm test
 npm run test:desktop
+npm run test:phone
 npm run test:devices
 npm run test:language
 npm run test:session

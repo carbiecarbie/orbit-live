@@ -15,6 +15,7 @@ const windowsPicker = process.argv.includes("--window");
 const user = path.resolve(".test-output", "session-" + Date.now());
 fs.mkdirSync(user, { recursive: true });
 app.setPath("userData", user);
+app.commandLine.appendSwitch("lang", "en-US");
 app.commandLine.appendSwitch("use-fake-device-for-media-stream");
 app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
 dialog.showMessageBox = async () => ({ response: 1 });
@@ -124,23 +125,26 @@ app
  };true`);
     await click("start");
     await until('!document.getElementById("camera").disabled');
-    await evaluate(`window.draws=[];
-    const originalDraw=CanvasRenderingContext2D.prototype.clearRect;
-    CanvasRenderingContext2D.prototype.clearRect=function(...args){
-      if(this.canvas.id==='wave')draws.push(performance.now());
-      return originalDraw.apply(this,args)
-    };
-    AnalyserNode.prototype.getFloatTimeDomainData=function(samples){ samples.fill(.07+.05*Math.sin(performance.now()/130)) }; true`);
+    // The level meters read the analyser once per drawn frame. The slower
+    // stats sample does not read the microphone.
+    await evaluate(`window.draws=[];window.moves=0;
+    new MutationObserver(m=>moves+=m.length).observe(document.querySelector('#lampYou .lv'),{attributes:true,attributeFilter:['style']});
+    AnalyserNode.prototype.getFloatTimeDomainData=function(samples){ draws.push(performance.now()); samples.fill(.07+.05*Math.sin(performance.now()/130)) }; true`);
     await wait(2100);
-    const count=await evaluate("draws.length");
-    console.log("Animated draws per second",count/2.1);
-    if(count<20)throw Error("Animation still bound to stats");
-    w.hide();await wait(400);
-    const before=await evaluate("draws.length");
+    const count = await evaluate("draws.length");
+    console.log("Animated draws per second", count / 2.1);
+    if (count < 20) throw Error("Animation still bound to stats");
+    if ((await evaluate("moves")) < 8) throw Error("Level meter did not move");
+    w.hide();
+    await wait(400);
+    const before = await evaluate("draws.length");
     await wait(550);
-    if(await evaluate("draws.length")!==before)throw Error("Animation continued while hidden");
-    w.show();await wait(450);
-    if(await evaluate("draws.length")<=before)throw Error("Animation did not resume");
+    if ((await evaluate("draws.length")) !== before)
+      throw Error("Animation continued while hidden");
+    w.show();
+    await wait(450);
+    if ((await evaluate("draws.length")) <= before)
+      throw Error("Animation did not resume");
     console.log("PASS hidden and resumed");
     await click("mute");
     await until("!streams[0].getAudioTracks()[0].enabled");
@@ -151,7 +155,7 @@ app
     await until('document.querySelector("#options button")!==null');
     await evaluate('document.querySelector("#options button").click()');
     await until('document.getElementById("screen").classList.contains("on")');
-    await until('document.querySelector("video").videoWidth>0');
+    await until('document.querySelector("#preview").videoWidth>0');
     if (windowsPicker)
       console.log("PASS Windows chooser on generated test window");
     current.handle({
@@ -163,19 +167,19 @@ app
       'document.getElementById("feed").innerText.includes("test fragment")',
     );
     current.handle({ type: "session.paused" });
-    await until('document.querySelector("video").srcObject===null');
+    await until('document.querySelector("#preview").srcObject===null');
     current.handle({
       type: "session.input_transcript.delta",
       start_ms: 3000,
       delta: "wake without event",
     });
-    await until('document.querySelector("video").srcObject!==null');
+    await until('document.querySelector("#preview").srcObject!==null');
     await click("pause");
     await until(
-      'document.querySelector("video").srcObject===null&&streams[0].getAudioTracks()[0].enabled===false',
+      'document.querySelector("#preview").srcObject===null&&streams[0].getAudioTracks()[0].enabled===false',
     );
     await click("pause");
-    await until('document.querySelector("video").srcObject!==null');
+    await until('document.querySelector("#preview").srcObject!==null');
     await click("interrupt");
     await until('document.querySelector("audio").muted');
     await click("interrupt");
